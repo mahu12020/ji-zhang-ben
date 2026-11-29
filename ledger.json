@@ -31,6 +31,16 @@
   ],
   "ledger_records": [
     {
+      "id": 223,
+      "owner": "hu",
+      "amount": 31.6,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-11-29",
+      "note": "麦记牛奶",
+      "created_at": "2026-11-29T04:03:35.694Z"
+    },
+    {
       "id": 220,
       "owner": "ma",
       "amount": 4.5,
@@ -2191,5 +2201,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-11-29T04:03:15.796Z"
+  "synced_at": "2026-11-29T04:03:36.905Z"
 }
