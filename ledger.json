@@ -38,6 +38,16 @@
   ],
   "ledger_records": [
     {
+      "id": 236,
+      "owner": "ma",
+      "amount": 110,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-01",
+      "note": "充电桩电费",
+      "created_at": "2026-12-01T10:59:38.928Z"
+    },
+    {
       "id": 235,
       "owner": "ma",
       "amount": 140,
@@ -2318,5 +2328,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-01T10:59:28.293Z"
+  "synced_at": "2026-12-01T10:59:40.130Z"
 }
