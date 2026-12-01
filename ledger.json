@@ -101,7 +101,7 @@
       "id": 231,
       "owner": "ma",
       "amount": 1000,
-      "purpose": "family",
+      "purpose": "maimai",
       "kind": "expense",
       "spent_on": "2026-12-01",
       "note": "给麦麦",
@@ -2338,5 +2338,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-01T11:01:04.810Z"
+  "synced_at": "2026-12-01T11:01:38.295Z"
 }
