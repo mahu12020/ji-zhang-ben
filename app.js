@@ -173,6 +173,7 @@
     loading: true,
     error: null,
     rangeMode: 'current',   // current | history
+    focusCycle: { ma: null, hu: null },  // 个人页选中的历史账期（start_date），null=本期
     chartYear: null,        // 总览「按周期支出」柱状图当前查看的年份
     lastSync: null
   };
@@ -577,12 +578,14 @@
    * ------------------------------------------------------------------ */
 
   /**
-   * 计算某成员当前账期的完整视图。
-   * 日均可用花费 = 剩余资金 ÷ 剩余天数（不含今天）
+   * 计算某成员某账期的完整视图。
+   * cycOverride 传入 {start,end} 时查看指定账期（历史回看）；不传=当前账期。
+   * 日均可用花费 = 剩余资金 ÷ 剩余天数（不含今天）；仅当前账期计算。
    */
-  function memberView(key, today) {
+  function memberView(key, today, cycOverride) {
     var member = MEMBER_MAP[key];
-    var cyc = cycleFor(member.anchorDay, today);
+    var cyc = cycOverride || cycleFor(member.anchorDay, today);
+    var isCurrent = cyc.start === cycleFor(member.anchorDay, today).start;
 
     var cycleRow = null;
     for (var i = 0; i < state.cycles.length; i++) {
@@ -605,7 +608,7 @@
       var left = Math.max(daysBetween(r.spent_on, cyc.end), 0);
       return Object.assign({}, r, {
         afterBalance: running,
-        afterDaily: left > 0 ? running / left : running,
+        afterDaily: isCurrent && left > 0 ? running / left : null,
         afterDays: left
       });
     });
@@ -613,8 +616,8 @@
     var spent = rows.reduce(function (s, r) { return s + (isIncomeRow(r) ? 0 : r.amount); }, 0);
     var income = rows.reduce(function (s, r) { return s + (isIncomeRow(r) ? r.amount : 0); }, 0);
     var remaining = initial + income - spent;
-    var remainingDays = Math.max(daysBetween(today, cyc.end), 0);
-    var daily = hasInitial ? (remainingDays > 0 ? remaining / remainingDays : remaining) : null;
+    var remainingDays = isCurrent ? Math.max(daysBetween(today, cyc.end), 0) : 0;
+    var daily = hasInitial && isCurrent ? (remainingDays > 0 ? remaining / remainingDays : remaining) : null;
 
     var byPurpose = {};
     PURPOSES.forEach(function (p) { byPurpose[p.key] = 0; });
@@ -627,6 +630,7 @@
     return {
       member: member,
       cycle: cyc,
+      isCurrent: isCurrent,
       hasInitial: hasInitial,
       initial: initial,
       rows: rows.slice().reverse(),   // 展示用：新的在前
@@ -641,6 +645,16 @@
       count: rows.filter(function (r) { return !isIncomeRow(r); }).length,
       totalCount: rows.length
     };
+  }
+
+  /** 按成员 + 账期起始日期解析出完整账期区间（优先用期初行里的 end_date） */
+  function findCycle(key, startIso) {
+    for (var i = 0; i < state.cycles.length; i++) {
+      if (state.cycles[i].owner === key && state.cycles[i].start_date === startIso) {
+        return { start: state.cycles[i].start_date, end: state.cycles[i].end_date };
+      }
+    }
+    return cycleFor(MEMBER_MAP[key].anchorDay, startIso);
   }
 
   /** 历史账期分组（用于「历史」视图） */
@@ -733,6 +747,11 @@
     if (!v.hasInitial) {
       valueHtml = '<span class="hero-value">— —</span>';
       subHtml = '<span class="hero-sub">尚未记录本期初始资金，请先录入</span>';
+    } else if (v.isCurrent === false) {
+      // 正在查看历史账期：不给日均口径，避免误导
+      valueHtml = '<span class="hero-value"' + (v.remaining < 0 ? ' style="color:#FFDDE3"' : '') + '>' +
+        money(v.remaining).replace('¥', '<span class="cur">¥</span>') + '</span>';
+      subHtml = '<span class="hero-sub">该账期已结束 · 上方数字为当期结余</span>';
     } else {
       var neg = v.remaining < 0;
       valueHtml = '<span class="hero-value"' + (neg ? ' style="color:#FFDDE3"' : '') + '>' +
@@ -770,7 +789,9 @@
       '<section class="hero ' + roleClass + (opts.roleName ? ' role-' + opts.roleName : '') + '">' +
         '<div class="hero-top">' +
           '<span class="hero-role">' + esc(opts.roleLabel || v.member.name) + '</span>' +
-          '<span class="hero-range">' + esc(cycleLabel(v.cycle)) + '</span>' +
+          '<button type="button" class="hero-range pick" data-action="pick-cycle" data-member="' + v.member.key + '" ' +
+            'title="点击选择要查看的账期">' + esc(cycleLabel(v.cycle)) +
+            (v.isCurrent === false ? '' : ' · 本期') + ' ▾</button>' +
         '</div>' +
         '<div class="hero-main">' +
           '<span class="hero-label">剩余可用</span>' +
@@ -850,14 +871,34 @@
 
   /* -------- 记一笔支出 + 支出明细（合并卡片） -------- */
   function ledgerCardHtml(memberKey) {
-    var v = memberView(memberKey, todayIso());
+    var today = todayIso();
+    var focusStart = state.focusCycle ? state.focusCycle[memberKey] : null;
+    var curStart = cycleFor(MEMBER_MAP[memberKey].anchorDay, today).start;
+    var focusedCyc = (focusStart && focusStart !== curStart) ? findCycle(memberKey, focusStart) : null;
+
     var seg = '<div class="seg">' +
-      '<button data-action="range" data-mode="current" aria-pressed="' + (state.rangeMode === 'current' ? 'true' : 'false') + '">本期</button>' +
-      '<button data-action="range" data-mode="history" aria-pressed="' + (state.rangeMode === 'current' ? 'false' : 'true') + '">历史</button>' +
+      '<button data-action="range" data-mode="current" aria-pressed="' + (!focusedCyc && state.rangeMode === 'current' ? 'true' : 'false') + '">本期</button>' +
+      '<button data-action="range" data-mode="history" aria-pressed="' + (!focusedCyc && state.rangeMode === 'history' ? 'true' : 'false') + '">历史</button>' +
     '</div>';
 
     var body;
-    if (state.rangeMode === 'current') {
+    if (focusedCyc) {
+      // 正在查看某个历史账期（点账期日期进入）
+      var fv = memberView(memberKey, today, focusedCyc);
+      body = '<div class="group-head">' +
+          '<span class="g-title">' + esc(cycleTitle(fv.member, fv.cycle)) +
+            ' <span style="font-size:11px;font-weight:700;color:var(--accent)">查看中</span></span>' +
+          '<span class="g-meta">期初 ' + (fv.hasInitial ? money(fv.initial) : '—') +
+            (fv.income > 0 ? ' · 收入 ' + money(fv.income) : '') +
+            ' · 支出 ' + money(fv.spent) +
+            ' · 结余 ' + (fv.hasInitial ? money(fv.remaining) : '—') + '</span>' +
+        '</div>' +
+        (fv.rows.length
+          ? dayGroupedRowsHtml(fv.rows)
+          : '<div class="empty" style="padding:12px 4px">该账期无支出记录</div>') +
+        '<div class="focus-back"><button class="btn btn-ghost btn-sm" data-action="range" data-mode="current">⟲ 回到本期</button></div>';
+    } else if (state.rangeMode === 'current') {
+      var v = memberView(memberKey, today);
       body = v.rows.length
         ? dayGroupedRowsHtml(v.rows)
         : emptyBlock('🗒', '本期还没有支出记录', '点击上方「＋ 添加」开始记一笔');
@@ -929,7 +970,6 @@
 
     var cols = list.map(function (c) {
       var startIso = c.cycle.start;
-      var h = maxVal > 0 ? (c.spent / maxVal) * 100 : 0;
       var isNow = startIso === todayCyc.start;
       var isFuture = startIso > todayCyc.start;
       var d = parseYmd(startIso);
@@ -937,30 +977,62 @@
       var sub = isNow ? '当前账期'
         : isFuture ? '未开始'
         : (c.rows ? c.rows.length : 0) + ' 笔';
+
+      // 柱内按用途占比堆叠（不同颜色），高度仍按年内最高账期等比
+      var segs = '';
+      if (c.spent > 0) {
+        PURPOSES.forEach(function (p) {
+          var amt = (c.byPurpose && c.byPurpose[p.key]) || 0;
+          if (amt <= 0) return;
+          var hh = maxVal > 0 ? (amt / maxVal) * 100 : 0;
+          if (hh < 1) hh = 1;                                  // 占比太小时保底可见
+          segs += '<i style="height:' + hh.toFixed(2) + '%;background:' + p.color + '" title="' +
+            esc(p.name) + ' ' + money(amt) + '"></i>';
+        });
+      } else {
+        var h = maxVal > 0 ? (c.spent / maxVal) * 100 : 0;
+        segs = h > 0 ? '<i style="height:' + h.toFixed(1) + '%;background:' + member.accent + '"></i>' : '';
+      }
+
       return '<div class="cb-col">' +
         '<div class="cb-amt">' + (c.spent > 0 ? money(c.spent) : '—') + '</div>' +
-        '<div class="cb-stack' + (c.spent > 0 ? '' : ' empty') + '">' +
-          (h > 0 ? '<i style="height:' + h.toFixed(1) + '%;background:' + member.accent + '"></i>' : '') +
-        '</div>' +
+        '<div class="cb-stack' + (c.spent > 0 ? '' : ' empty') + '">' + segs + '</div>' +
         '<div class="cb-name">' + esc(name) + '</div>' +
         '<div class="cb-sub' + (isNow ? ' now' : '') + '">' + esc(sub) + '</div>' +
       '</div>';
     }).join('');
 
     var yearTotal = list.reduce(function (s, c) { return s + c.spent; }, 0);
+    var legend = '<div class="cb-legend">' + PURPOSES.map(function (p) {
+      return '<span><i style="background:' + p.color + '"></i>' + esc(p.name) + '</span>';
+    }).join('') + '</div>';
 
     return yearSeg +
       '<div class="cycle-bars">' + cols + '</div>' +
+      legend +
       '<div class="card-note" style="margin-top:10px;display:block">' +
         cur + ' 年共 ' + list.length + ' 个账期 · 合计 ' + money(yearTotal) +
-        ' · 柱高按年内最高账期等比绘制</div>';
+        ' · 柱高按年内最高账期等比绘制，柱内颜色为各用途占比</div>';
   }
 
   /* -------- 成员视图 -------- */
   function renderMember(key) {
-    var v = memberView(key, todayIso());
+    var today = todayIso();
+    var focusStart = state.focusCycle ? state.focusCycle[key] : null;
+    var cycOverride = null;
+    var focused = false;
+    if (focusStart) {
+      var cur = cycleFor(MEMBER_MAP[key].anchorDay, today);
+      if (focusStart === cur.start) {
+        state.focusCycle[key] = null;                        // 选中了本期 = 回到本期
+      } else {
+        cycOverride = findCycle(key, focusStart);
+        focused = true;
+      }
+    }
+    var v = memberView(key, today, cycOverride);
     return '<div class="stack">' +
-      heroHtml(v, { roleName: key, roleLabel: v.member.name + ' · 本期' }) +
+      heroHtml(v, { roleName: key, roleLabel: v.member.name + (focused ? ' · ' + cycleLabel(v.cycle) : ' · 本期') }) +
       categoryHtml(v) +
       ledgerCardHtml(key) +
     '</div>';
@@ -1067,10 +1139,18 @@
       function pushCycle(cyc, rows) {
         if (seen[cyc.start]) return;
         seen[cyc.start] = 1;
+        var bp = {};
+        PURPOSES.forEach(function (p) { bp[p.key] = 0; });
+        rows.forEach(function (r) {
+          if (isIncomeRow(r)) return;
+          var a = Number(r.amount) || 0;
+          bp[r.purpose] = (bp[r.purpose] || 0) + a;
+        });
         cycles.push({
           cycle: cyc,
           spent: rows.reduce(function (s, r) { return s + (isIncomeRow(r) ? 0 : (Number(r.amount) || 0)); }, 0),
           income: rows.reduce(function (s, r) { return s + (isIncomeRow(r) ? (Number(r.amount) || 0) : 0); }, 0),
+          byPurpose: bp,
           rows: rows
         });
       }
@@ -1298,13 +1378,60 @@
     for (var i = 0; i < state.cycles.length; i++) {
       if (state.cycles[i].owner === memberKey && state.cycles[i].start_date === cyc.start) { row = state.cycles[i]; break; }
     }
-    sheet = {
-      mode: 'initial',
-      memberKey: memberKey,
-      amount: row ? String(row.initial_amount) : '',
-      cycle: cyc
-    };
     renderSheet();
+  }
+
+  /** 账期选择弹层：一期一期选，选中后整页切换到该账期 */
+  function openCyclePickerSheet(memberKey) {
+    var member = MEMBER_MAP[memberKey];
+    var today = todayIso();
+    var cur = cycleFor(member.anchorDay, today);
+    var focusStart = state.focusCycle ? state.focusCycle[memberKey] : null;
+
+    // 收集账期：本期（必列）∪ 期初行 ∪ 有流水的账期（并集去重），新的在前
+    var seen = {}, list = [];
+    function pushC(cyc) {
+      if (seen[cyc.start]) return;
+      seen[cyc.start] = 1;
+      list.push(cyc);
+    }
+    pushC(cur);                                              // 本期恒在列表里，方便随时切回
+    state.cycles.forEach(function (c) {
+      if (c.owner === memberKey) pushC({ start: c.start_date, end: c.end_date });
+    });
+    state.records.forEach(function (r) {
+      if (r.owner === memberKey) pushC(cycleFor(member.anchorDay, r.spent_on));
+    });
+    list.sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+
+    if (!list.length) {
+      toast('还没有任何账期，先记一笔吧', 'err');
+      return;
+    }
+
+    var items = list.map(function (cyc) {
+      var vv = memberView(memberKey, today, cyc);
+      var isNow = cyc.start === cur.start;
+      var active = isNow ? !focusStart : (focusStart === cyc.start);
+      return '<button type="button" class="cycle-item' + (active ? ' active' : '') + '" ' +
+        'data-sheet="pick-cycle" data-cycle="' + cyc.start + '" data-member="' + memberKey + '">' +
+        '<span class="ci-range">' + esc(cycleLabel(cyc)) + (isNow ? ' <em class="ci-now">本期</em>' : '') + '</span>' +
+        '<span class="ci-meta">支出 ' + money(vv.spent) +
+          (vv.income > 0 ? ' · 收入 ' + money(vv.income) : '') +
+          ' · 结余 ' + (vv.hasInitial ? money(vv.remaining) : '—') +
+          ' · ' + vv.count + ' 笔</span>' +
+      '</button>';
+    }).join('');
+
+    sheet = { mode: 'cycle-picker', memberKey: memberKey };
+    openOverlay(
+      '<div class="sheet-head">' +
+        '<h2>选择账期 · ' + esc(member.name) + '</h2>' +
+        '<button class="sheet-close" data-sheet="close" type="button" aria-label="关闭">✕</button>' +
+      '</div>' +
+      '<p style="margin:0 0 10px;font-size:12.5px;color:var(--text-3)">点选一个账期，整页切换为该期账单</p>' +
+      '<div class="cycle-list">' + items + '</div>'
+    );
   }
 
   function renderSheet() {
@@ -1559,9 +1686,17 @@
       if (action === 'reload') { boot(); return; }
       if (action === 'range') {
         var mode = t.getAttribute('data-mode');
-        if (mode === state.rangeMode) return;
+        if (mode === 'current') {
+          state.focusCycle = { ma: null, hu: null };         // 回到本期 = 清除账期选中
+          if (state.rangeMode === mode) { render(); return; }
+        }
+        if (mode === state.rangeMode && mode !== 'current') return;
         state.rangeMode = mode;
         render();
+        return;
+      }
+      if (action === 'pick-cycle') {
+        openCyclePickerSheet(t.getAttribute('data-member'));
         return;
       }
       if (action === 'chart-year') {
@@ -1645,6 +1780,16 @@
       if (cmd === 'close') closeSheet();
       if (cmd === 'save-record') onSaveRecord(act);
       if (cmd === 'save-initial') onSaveInitial(act);
+      if (cmd === 'pick-cycle') {
+        var pk = act.getAttribute('data-member') || (sheet && sheet.memberKey);
+        if (!pk || !MEMBER_MAP[pk]) return;
+        if (!state.focusCycle) state.focusCycle = { ma: null, hu: null };
+        state.focusCycle[pk] = act.getAttribute('data-cycle');
+        state.rangeMode = 'current';
+        closeSheet();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
 
     document.addEventListener('keydown', function (e) {
@@ -1661,9 +1806,9 @@
     state.error = null;
     render();
 
-    // 1) 先加载本地缓存（秒开）
+    // 1) 先加载本地缓存（秒开）；loadData 为本地操作，不会长时间阻塞
     try {
-      await withTimeout(loadData(), 20000, 'TIMEOUT');
+      await loadData();
       state.loading = false;
       state.error = null;
     } catch (e) {
