@@ -1087,3 +1087,66 @@ textarea.input { resize: vertical; min-height: 42px; }
   cursor: pointer;
 }
 .foot-btn:active { opacity: 0.6; }
+
+/* ============ 账期选择（个人页点日期切换账期） ============ */
+.hero-range.pick {
+  cursor: pointer;
+  border: 0;
+  background: rgba(255, 255, 255, .16);
+  color: inherit;
+  font: inherit;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(255, 255, 255, .55);
+}
+.hero-range.pick:active { opacity: .7; }
+
+.cycle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 2px;
+}
+.cycle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 2px solid var(--ink, #2B2B2B);
+  border-radius: 12px;
+  background: #FFFDF7;
+  box-shadow: 0 2px 0 var(--ink-soft, #B9AF9C);
+  cursor: pointer;
+  font: inherit;
+}
+.cycle-item:active { transform: translateY(1px); }
+.cycle-item.active {
+  background: #FFF3D6;
+  border-color: var(--accent, #A468F5);
+}
+.ci-range { font-weight: 800; font-size: 13px; color: var(--text-1, #2B2B2B); }
+.ci-now { font-style: normal; font-size: 11px; font-weight: 700; color: var(--accent, #A468F5); }
+.ci-meta { font-size: 12px; color: var(--text-2, #6B6355); font-variant-numeric: tabular-nums; }
+.focus-back { margin-top: 10px; text-align: center; }
+
+/* ============ 柱状图用途占比图例 ============ */
+.cb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2, #6B6355);
+}
+.cb-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
