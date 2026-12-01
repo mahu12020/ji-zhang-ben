@@ -1305,11 +1305,14 @@
    * ------------------------------------------------------------------ */
   var sheet = null;   // 当前弹层状态
 
+  var overlayTimer = null;
   function closeSheet() {
     var ov = el('overlay');
     if (ov.hidden) return;
     ov.classList.add('closing');
-    setTimeout(function () {
+    if (overlayTimer) clearTimeout(overlayTimer);
+    overlayTimer = setTimeout(function () {
+      overlayTimer = null;
       ov.hidden = true;
       ov.classList.remove('closing');
       ov.innerHTML = '';
@@ -1319,6 +1322,9 @@
 
   function openOverlay(html) {
     var ov = el('overlay');
+    // 关键：若上一弹层的关闭动画还没播完就打开新弹层，
+    // 必须作废旧的清屏定时器，否则新弹层会被清空（sheet 被置空）
+    if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
     ov.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' +
       '<div class="sheet-grip"></div>' + html + '</div>';
     ov.hidden = false;
@@ -1370,14 +1376,23 @@
     var n = el('fNote'); if (n) sheet.note = n.value;
   }
 
-  /** 期初资金弹层 */
+  /** 期初资金弹层（若正在查看某个账期，则为该账期录入） */
   function openInitialSheet(memberKey) {
     var member = MEMBER_MAP[memberKey];
-    var cyc = cycleFor(member.anchorDay, todayIso());
+    var focusStart = state.focusCycle ? state.focusCycle[memberKey] : null;
+    var cyc = focusStart
+      ? findCycle(memberKey, focusStart)
+      : cycleFor(member.anchorDay, todayIso());
     var row = null;
     for (var i = 0; i < state.cycles.length; i++) {
       if (state.cycles[i].owner === memberKey && state.cycles[i].start_date === cyc.start) { row = state.cycles[i]; break; }
     }
+    sheet = {
+      mode: 'initial',
+      memberKey: memberKey,
+      amount: row ? String(row.initial_amount) : '',
+      cycle: cyc
+    };
     renderSheet();
   }
 
