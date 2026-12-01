@@ -38,6 +38,16 @@
   ],
   "ledger_records": [
     {
+      "id": 237,
+      "owner": "ma",
+      "amount": 230,
+      "purpose": "family",
+      "kind": "expense",
+      "spent_on": "2026-12-01",
+      "note": "宽带电话费",
+      "created_at": "2026-12-01T11:01:03.603Z"
+    },
+    {
       "id": 236,
       "owner": "ma",
       "amount": 110,
@@ -2328,5 +2338,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-01T10:59:40.130Z"
+  "synced_at": "2026-12-01T11:01:04.810Z"
 }
