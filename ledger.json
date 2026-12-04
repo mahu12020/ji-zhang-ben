@@ -38,6 +38,26 @@
   ],
   "ledger_records": [
     {
+      "id": 242,
+      "owner": "ma",
+      "amount": 26,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-04",
+      "note": "早饭",
+      "created_at": "2026-12-04T01:56:11.633Z"
+    },
+    {
+      "id": 241,
+      "owner": "ma",
+      "amount": 25,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-03",
+      "note": "中饭",
+      "created_at": "2026-12-03T09:02:51.059Z"
+    },
+    {
       "id": 240,
       "owner": "ma",
       "amount": 5,
@@ -2368,5 +2388,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-03T00:43:37.325Z"
+  "synced_at": "2026-12-04T01:56:12.837Z"
 }
