@@ -38,6 +38,16 @@
   ],
   "ledger_records": [
     {
+      "id": 266,
+      "owner": "ma",
+      "amount": 200,
+      "purpose": "income",
+      "kind": "income",
+      "spent_on": "2026-12-10",
+      "note": "小胡红包",
+      "created_at": "2026-12-09T23:25:04.000Z"
+    },
+    {
       "id": 265,
       "owner": "ma",
       "amount": 441,
@@ -2618,5 +2628,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-09T15:16:05.544Z"
+  "synced_at": "2026-12-09T23:25:05.203Z"
 }
