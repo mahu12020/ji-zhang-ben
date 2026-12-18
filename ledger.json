@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 294,
+      "owner": "hu",
+      "amount": 19.9,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-18",
+      "note": "肯德基",
+      "created_at": "2026-12-18T01:24:07.083Z"
+    },
+    {
       "id": 293,
       "owner": "hu",
       "amount": 14.18,
@@ -2895,5 +2905,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-18T01:23:56.154Z"
+  "synced_at": "2026-12-18T01:24:08.288Z"
 }
