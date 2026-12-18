@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 295,
+      "owner": "hu",
+      "amount": 13,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-18",
+      "note": "烤肠➕里脊肉",
+      "created_at": "2026-12-18T01:24:31.059Z"
+    },
+    {
       "id": 294,
       "owner": "hu",
       "amount": 19.9,
@@ -2905,5 +2915,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-18T01:24:14.273Z"
+  "synced_at": "2026-12-18T01:24:32.264Z"
 }
