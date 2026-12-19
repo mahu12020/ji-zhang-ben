@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 301,
+      "owner": "hu",
+      "amount": 206,
+      "purpose": "maimai",
+      "kind": "expense",
+      "spent_on": "2026-12-19",
+      "note": "AD",
+      "created_at": "2026-12-19T12:35:38.226Z"
+    },
+    {
       "id": 300,
       "owner": "hu",
       "amount": 100,
@@ -2965,5 +2975,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-19T04:49:32.081Z"
+  "synced_at": "2026-12-19T12:35:39.435Z"
 }
