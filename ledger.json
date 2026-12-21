@@ -45,16 +45,6 @@
   ],
   "ledger_records": [
     {
-      "id": 304,
-      "owner": "hu",
-      "amount": 81.3,
-      "purpose": "family",
-      "kind": "expense",
-      "spent_on": "2026-12-21",
-      "note": "周岁宴饮料",
-      "created_at": "2026-12-21T02:25:13.580Z"
-    },
-    {
       "id": 303,
       "owner": "hu",
       "amount": 4.32,
@@ -63,6 +53,16 @@
       "spent_on": "2026-12-21",
       "note": "早饭",
       "created_at": "2026-12-21T02:24:48.330Z"
+    },
+    {
+      "id": 304,
+      "owner": "hu",
+      "amount": 81.3,
+      "purpose": "family",
+      "kind": "expense",
+      "spent_on": "2026-12-20",
+      "note": "周岁宴饮料",
+      "created_at": "2026-12-21T02:25:13.580Z"
     },
     {
       "id": 302,
@@ -3005,5 +3005,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-21T02:25:14.784Z"
+  "synced_at": "2026-12-21T02:25:19.869Z"
 }
