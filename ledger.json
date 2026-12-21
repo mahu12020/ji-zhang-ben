@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 306,
+      "owner": "hu",
+      "amount": 0.1,
+      "purpose": "income",
+      "kind": "income",
+      "spent_on": "2026-12-21",
+      "note": "活期收入",
+      "created_at": "2026-12-21T02:28:56.144Z"
+    },
+    {
       "id": 303,
       "owner": "hu",
       "amount": 4.32,
@@ -3015,5 +3025,5 @@
       "created_at": "2026-10-09T13:47:39.52045+08:00"
     }
   ],
-  "synced_at": "2026-12-21T02:25:48.061Z"
+  "synced_at": "2026-12-21T02:28:57.354Z"
 }
