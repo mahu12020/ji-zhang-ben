@@ -485,8 +485,11 @@
     pushTimer = setTimeout(function () { pushRemote(message, 0); }, 1200);
   }
 
-  /** 后台静默拉取云端最新数据（打开页面 / 点刷新时用）。返回云端数据（无则 null） */
+  /** 后台拉取云端最新数据（打开页面 / 点刷新 / 自动同步时用）。返回云端数据（无则 null，失败 'fail'，忙 'busy'） */
+  var pulling = false;
   async function pullRemote(showToast) {
+    if (pulling) return 'busy';
+    pulling = true;
     try {
       var remote = await fetchRemote();
       var changed = mergeRemote(remote);
@@ -497,6 +500,7 @@
         render();
         updateFooter();
         if (showToast) toast(changed ? '已拉取并合并云端最新账目' : '已是最新，无新改动', 'ok');
+        else if (changed) toast('已同步对方最新账目', 'ok');
       } else if (showToast) {
         toast('云端暂无数据文件', 'ok');
       }
@@ -506,6 +510,8 @@
       updateFooter();
       if (showToast) toast('云端拉取失败：' + (e.message || e), 'err');
       return 'fail';
+    } finally {
+      pulling = false;
     }
   }
 
@@ -1811,6 +1817,32 @@
       if (e.key !== 'Escape') return;
       if (!el('overlay').hidden) { closeSheet(); return; }
     });
+
+    startAutoSync();
+  }
+
+  /** 自动同步：手机切回前台 / 重新聚焦 / 页面停留时定期静默拉取云端，
+   *  确保另一台设备记的新账无需手动刷新即可出现 */
+  function startAutoSync() {
+    var POLL_MS = 30000;        // 前台每 30 秒静默拉取一次
+    var MIN_GAP = 8000;         // 两次自动拉取最小间隔，防抖
+    var lastAutoPull = 0;
+
+    function autoPull(force) {
+      if (state.loading || syncing || pulling || sheet) return;   // 弹层打开时不打断输入
+      var now = Date.now();
+      if (!force && now - lastAutoPull < MIN_GAP) return;
+      lastAutoPull = now;
+      pullRemote(false);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') autoPull(true);
+    });
+    window.addEventListener('focus', function () { autoPull(true); });
+    setInterval(function () {
+      if (document.visibilityState === 'visible') autoPull(false);
+    }, POLL_MS);
   }
 
   /* ------------------------------------------------------------------ *
