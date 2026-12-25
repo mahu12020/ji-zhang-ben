@@ -170,6 +170,7 @@
     role: 'ma',
     cycles: [],
     records: [],
+    deletedIds: [],             // 已删除的记录 id（墓碑），随云端同步，防止删除被旧缓存复活
     loading: true,
     error: null,
     rangeMode: 'current',   // current | history
@@ -225,7 +226,8 @@
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         ledger_cycles: state.cycles,
-        ledger_records: state.records
+        ledger_records: state.records,
+        deleted_ids: state.deletedIds
       }));
       storageWarning = false;
     } catch (e) {
@@ -237,6 +239,7 @@
     var max = 0;
     state.records.forEach(function (r) { if (r.id > max) max = r.id; });
     state.cycles.forEach(function (c) { if (c.id > max) max = c.id; });
+    state.deletedIds.forEach(function (id) { if (id > max) max = id; });   // 墓碑也占号，防止 id 复用导致删除被误伤
     return max + 1;
   }
 
@@ -297,6 +300,7 @@
    * GitHub 同步层
    * ------------------------------------------------------------------ */
   var remoteSha = null;        // ledger.json 当前 commit sha（写入时防冲突用）
+  var lastPushAt = null;       // 最近一次成功写入云端的时间（与「读到云端」区分）
   var pushTimer = null;        // 写入防抖定时器
   var pushDepth = 0;           // 冲突重试层数（防无限递归）
   var syncing = false;
@@ -387,11 +391,20 @@
     throw new Error('网络请求失败，请检查网络连接后重试');
   }
 
-  /** 把云端数据合并进本地状态：按 id 并集，id 冲突时以云端为准 */
+  /** 把云端数据合并进本地状态：按 id 并集，id 冲突时以云端为准；
+   *  并应用「删除墓碑」——云端或本机删掉的 id 一律剔除，防止删除被旧缓存复活 */
   function mergeRemote(remote) {
     if (!remote) return false;
     var changed = false;
     var i, n, found;
+
+    // 1) 合并删除墓碑（去重）
+    var rDel = Array.isArray(remote.deleted_ids) ? remote.deleted_ids : [];
+    rDel.forEach(function (id) {
+      id = Number(id);
+      if (!isFinite(id)) return;
+      if (state.deletedIds.indexOf(id) === -1) { state.deletedIds.push(id); changed = true; }
+    });
 
     var rRecs = Array.isArray(remote.ledger_records) ? remote.ledger_records : [];
     rRecs.forEach(function (r) {
@@ -418,6 +431,16 @@
         state.cycles[state.cycles.indexOf(found)] = n; changed = true;
       }
     });
+
+    // 3) 应用墓碑：剔除任何已删除的记录（含本地旧缓存里复活的同 id 记录）
+    if (state.deletedIds.length) {
+      var before = state.records.length;
+      state.records = state.records.filter(function (r) { return state.deletedIds.indexOf(r.id) === -1; });
+      if (state.records.length !== before) changed = true;
+      var cBefore = state.cycles.length;
+      state.cycles = state.cycles.filter(function (c) { return state.deletedIds.indexOf(c.id) === -1; });
+      if (state.cycles.length !== cBefore) changed = true;
+    }
 
     if (changed) {
       sortRecords();
@@ -451,6 +474,7 @@
         content: b64encodeUtf8(JSON.stringify({
           ledger_cycles: state.cycles,
           ledger_records: state.records,
+          deleted_ids: state.deletedIds,
           synced_at: new Date().toISOString()
         }, null, 2)),
         branch: GH.branch
@@ -470,6 +494,7 @@
       var j = await res.json();
       remoteSha = j.content && j.content.sha ? j.content.sha : null;
       state.lastSync = new Date();
+      lastPushAt = new Date();
     } catch (e) {
       syncError = e;
     } finally {
@@ -520,9 +545,11 @@
     if (!d) {
       state.cycles = SEED.ledger_cycles.map(normalizeCycle);
       state.records = SEED.ledger_records.map(normalizeRecord);
+      state.deletedIds = [];
     } else {
       state.cycles = (d.ledger_cycles || []).map(normalizeCycle);
       state.records = (d.ledger_records || []).map(normalizeRecord);
+      state.deletedIds = (d.deleted_ids || []).map(Number).filter(function (x) { return isFinite(x); });
     }
     sortRecords();
     state.cycles.sort(function (a, b) { return a.start_date < b.start_date ? 1 : -1; });
@@ -554,6 +581,7 @@
     for (var i = 0; i < state.records.length; i++) { if (state.records[i].id === id) { idx = i; break; } }
     if (idx === -1) throw new Error('删除失败：记录不存在。');
     state.records.splice(idx, 1);
+    if (state.deletedIds.indexOf(id) === -1) state.deletedIds.push(id);   // 立墓碑，删除才能跨设备传播
     persist();
     queuePush('删除记录 #' + id);
     return true;
@@ -1235,16 +1263,20 @@
   function updateFooter() {
     var t = el('footerNote');
     if (!t) return;
+    var hasToken = !!ghGetToken();
     if (syncing) {
       t.textContent = '正在同步到 GitHub 仓库…';
+    } else if (!hasToken) {
+      t.textContent = '⚠ 未配置同步密钥：本机记账不会上传，其他设备看不到 · 点右侧「同步密钥」配置' +
+        (storageWarning ? '（本机存储不可用）' : '');
     } else if (syncError) {
-      t.textContent = '云端同步失败（数据已存本机，点刷新可重试）：' + (syncError.message || syncError);
-    } else if (state.lastSync) {
-      t.textContent = '已同步到 GitHub · 最近更新 ' +
-        pad2(state.lastSync.getHours()) + ':' + pad2(state.lastSync.getMinutes()) +
+      t.textContent = '⚠ 云端同步失败（数据已存本机，点刷新可重试）：' + (syncError.message || syncError);
+    } else if (lastPushAt) {
+      t.textContent = '已同步到 GitHub · 最近写入 ' +
+        pad2(lastPushAt.getHours()) + ':' + pad2(lastPushAt.getMinutes()) +
         (storageWarning ? ' · 本机存储不可用，数据以云端为准' : '');
-    } else if (!ghGetToken()) {
-      t.textContent = '读取云端正常；记账后首次同步需配置密钥（页脚「同步密钥」）' +
+    } else if (state.lastSync) {
+      t.textContent = '已读取云端账目 · 记账后会自动上传' +
         (storageWarning ? ' · 本机存储不可用，数据以云端为准' : '');
     } else {
       t.textContent = '数据保存在本机浏览器';
@@ -1256,7 +1288,7 @@
    * ------------------------------------------------------------------ */
   function exportData() {
     try {
-      var payload = { version: 'github-pages', exported_at: new Date().toISOString(), ledger_cycles: state.cycles, ledger_records: state.records };
+      var payload = { version: 'github-pages', exported_at: new Date().toISOString(), ledger_cycles: state.cycles, ledger_records: state.records, deleted_ids: state.deletedIds };
       var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1280,6 +1312,7 @@
         if (!window.confirm('导入将覆盖本机当前全部账目（现有 ' + state.records.length + ' 条 → 导入 ' + d.ledger_records.length + ' 条），确定继续？')) return;
         state.cycles = (d.ledger_cycles || []).map(normalizeCycle);
         state.records = d.ledger_records.map(normalizeRecord);
+        state.deletedIds = (d.deleted_ids || []).map(Number).filter(function (x) { return isFinite(x); });
         sortRecords();
         persist();
         queuePush('导入数据覆盖：共 ' + state.records.length + ' 条');
@@ -1695,8 +1728,13 @@
       }
       syncError = null;
       remoteSha = null;
+      lastPushAt = null;
       updateFooter();
-      refreshData(true);
+      // 先拉云端合并，再把本机（可能之前没配密钥而攒下的）账目一并补传
+      (async function () {
+        await pullRemote(true);
+        queuePush('配置同步密钥后补传本机账目');
+      })();
     });
 
     el('main').addEventListener('click', function (e) {
