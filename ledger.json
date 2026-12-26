@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 323,
+      "owner": "hu",
+      "amount": 83.86,
+      "purpose": "family",
+      "kind": "expense",
+      "spent_on": "2026-12-26",
+      "note": "水果，零食",
+      "created_at": "2026-12-26T08:14:57.813Z"
+    },
+    {
       "id": 322,
       "owner": "hu",
       "amount": 88.38,
@@ -3178,5 +3188,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2026-12-25T12:16:00.853Z"
+  "synced_at": "2026-12-26T08:14:59.027Z"
 }
