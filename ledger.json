@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 328,
+      "owner": "ma",
+      "amount": 7,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-28",
+      "note": "早饭",
+      "created_at": "2026-12-28T00:37:49.303Z"
+    },
+    {
       "id": 325,
       "owner": "hu",
       "amount": 43,
@@ -55,6 +65,16 @@
       "created_at": "2026-12-27T23:35:04.736Z"
     },
     {
+      "id": 327,
+      "owner": "ma",
+      "amount": 7,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-27",
+      "note": "早饭",
+      "created_at": "2026-12-28T00:37:38.582Z"
+    },
+    {
       "id": 324,
       "owner": "hu",
       "amount": 9.9,
@@ -63,6 +83,16 @@
       "spent_on": "2026-12-27",
       "note": "瑞幸",
       "created_at": "2026-12-27T07:21:38.581Z"
+    },
+    {
+      "id": 326,
+      "owner": "ma",
+      "amount": 7,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-26",
+      "note": "早饭",
+      "created_at": "2026-12-28T00:37:14.330Z"
     },
     {
       "id": 323,
@@ -3208,5 +3238,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2026-12-27T23:35:05.944Z"
+  "synced_at": "2026-12-28T00:38:10.504Z"
 }
