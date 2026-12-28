@@ -45,6 +45,16 @@
   ],
   "ledger_records": [
     {
+      "id": 330,
+      "owner": "hu",
+      "amount": 8.9,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-28",
+      "note": "早饭",
+      "created_at": "2026-12-28T13:34:41.634Z"
+    },
+    {
       "id": 329,
       "owner": "ma",
       "amount": 20,
@@ -3248,5 +3258,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2026-12-28T04:50:46.843Z"
+  "synced_at": "2026-12-28T13:34:42.845Z"
 }
