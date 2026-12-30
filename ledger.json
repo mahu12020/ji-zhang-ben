@@ -55,6 +55,26 @@
       "created_at": "2026-12-30T23:20:11.393Z"
     },
     {
+      "id": 335,
+      "owner": "hu",
+      "amount": 14.39,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2026-12-30",
+      "note": "烤肠三件套",
+      "created_at": "2026-12-30T23:21:15.952Z"
+    },
+    {
+      "id": 334,
+      "owner": "hu",
+      "amount": 55.99,
+      "purpose": "family",
+      "kind": "expense",
+      "spent_on": "2026-12-30",
+      "note": "生蚝",
+      "created_at": "2026-12-30T23:20:39.965Z"
+    },
+    {
       "id": 332,
       "owner": "hu",
       "amount": 12.21,
@@ -3288,5 +3308,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2026-12-30T23:20:12.598Z"
+  "synced_at": "2026-12-30T23:21:17.158Z"
 }
