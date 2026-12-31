@@ -52,6 +52,16 @@
   ],
   "ledger_records": [
     {
+      "id": 342,
+      "owner": "ma",
+      "amount": 1000,
+      "purpose": "maimai",
+      "kind": "expense",
+      "spent_on": "2027-01-01",
+      "note": "给麦麦",
+      "created_at": "2026-12-31T22:04:31.602Z"
+    },
+    {
       "id": 340,
       "owner": "hu",
       "amount": 148.72,
@@ -3365,5 +3375,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2026-12-31T22:04:09.113Z"
+  "synced_at": "2026-12-31T22:04:32.805Z"
 }
