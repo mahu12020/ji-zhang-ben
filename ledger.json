@@ -52,6 +52,16 @@
   ],
   "ledger_records": [
     {
+      "id": 345,
+      "owner": "ma",
+      "amount": 145.6,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2027-01-01",
+      "note": "汽车充电费",
+      "created_at": "2027-01-01T01:09:11.712Z"
+    },
+    {
       "id": 344,
       "owner": "ma",
       "amount": 656.5,
@@ -3395,5 +3405,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2027-01-01T01:06:20.543Z"
+  "synced_at": "2027-01-01T01:09:12.916Z"
 }
