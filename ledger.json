@@ -55,8 +55,8 @@
       "id": 348,
       "owner": "hu",
       "amount": 134.36,
-      "purpose": "personal",
-      "kind": "expense",
+      "purpose": "income",
+      "kind": "income",
       "spent_on": "2027-01-01",
       "note": "老板红包",
       "created_at": "2027-01-01T02:27:15.082Z"
@@ -3435,5 +3435,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2027-01-01T02:27:16.295Z"
+  "synced_at": "2027-01-01T02:27:24.369Z"
 }
