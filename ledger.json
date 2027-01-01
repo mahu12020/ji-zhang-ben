@@ -52,6 +52,16 @@
   ],
   "ledger_records": [
     {
+      "id": 350,
+      "owner": "ma",
+      "amount": 12.5,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2027-01-01",
+      "note": "停车",
+      "created_at": "2027-01-01T04:13:44.945Z"
+    },
+    {
       "id": 349,
       "owner": "ma",
       "amount": 230,
@@ -3445,5 +3455,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2027-01-01T02:39:55.013Z"
+  "synced_at": "2027-01-01T04:13:46.148Z"
 }
