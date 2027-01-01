@@ -52,6 +52,16 @@
   ],
   "ledger_records": [
     {
+      "id": 348,
+      "owner": "hu",
+      "amount": 134.36,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2027-01-01",
+      "note": "老板红包",
+      "created_at": "2027-01-01T02:27:15.082Z"
+    },
+    {
       "id": 347,
       "owner": "hu",
       "amount": 107,
@@ -3425,5 +3435,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2027-01-01T02:26:21.857Z"
+  "synced_at": "2027-01-01T02:27:16.295Z"
 }
