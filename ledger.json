@@ -52,6 +52,16 @@
   ],
   "ledger_records": [
     {
+      "id": 343,
+      "owner": "ma",
+      "amount": 100,
+      "purpose": "family",
+      "kind": "expense",
+      "spent_on": "2027-01-01",
+      "note": "燃气费",
+      "created_at": "2027-01-01T01:06:09.101Z"
+    },
+    {
       "id": 342,
       "owner": "ma",
       "amount": 1000,
@@ -3375,5 +3385,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2026-12-31T22:04:32.805Z"
+  "synced_at": "2027-01-01T01:06:10.304Z"
 }
