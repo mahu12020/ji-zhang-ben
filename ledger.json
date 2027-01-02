@@ -52,6 +52,16 @@
   ],
   "ledger_records": [
     {
+      "id": 355,
+      "owner": "ma",
+      "amount": 20,
+      "purpose": "personal",
+      "kind": "expense",
+      "spent_on": "2027-01-02",
+      "note": "臭豆腐",
+      "created_at": "2027-01-02T06:13:51.473Z"
+    },
+    {
       "id": 354,
       "owner": "ma",
       "amount": 25,
@@ -3495,5 +3505,5 @@
   "deleted_ids": [
     313
   ],
-  "synced_at": "2027-01-02T06:13:45.254Z"
+  "synced_at": "2027-01-02T06:13:52.674Z"
 }
